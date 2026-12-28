@@ -1,24 +1,24 @@
 from sentence_transformers import CrossEncoder
 
 #create reranker
-reranker = CrossEncoder(
-    "BAAI/bge-reranker-base"
-)
-question = "How many annual leave days are provided?"
+# reranker = CrossEncoder(
+#     "BAAI/bge-reranker-base"
+# )
+# question = "How many annual leave days are provided?"
 
-documents = [
-    "Annual / Earned Leave: 18 days/year.",
-    "Sick Leave: 10 days/year.",
-    "Employees should obtain manager approval before taking planned leave.",
-    "Public Holidays are according to the company calendar."
-]
+# documents = [
+#     "Annual / Earned Leave: 18 days/year.",
+#     "Sick Leave: 10 days/year.",
+#     "Employees should obtain manager approval before taking planned leave.",
+#     "Public Holidays are according to the company calendar."
+# ]
 
 #create question-document pairs
-pairs = [
-    [question, document]
-    for document in documents
-]
-print("pairs", pairs)
+# pairs = [
+#     [question, document]
+#     for document in documents
+# ]
+# print("pairs", pairs)
 
 # output:-
 # [
@@ -44,14 +44,13 @@ print("pairs", pairs)
 # ]
 
 #get relevance scores- Send pairs to the reranker
-scores = reranker.predict(pairs)
+# scores = reranker.predict(pairs)
 
-print("scores--->", scores)
 
 # Combine documents with their scores - zip() combines them - documents & scores
-results = list(zip(documents, scores))
-print('resulst', results)
-# Output-
+# results = list(zip(documents, scores))
+# print('resulst', results)
+# # Output-
 # [
 #     (document1, 7.8),
 #     (document2, 1.2),
@@ -60,15 +59,52 @@ print('resulst', results)
 # ]
 
 # Sort by score
-results.sort(
-    key=lambda x: x[1],
-    reverse=True   # reverse=True -> "Highest score first."
+# results.sort(
+#     key=lambda x: x[1],
+#     reverse=True   # reverse=True -> "Highest score first."
+# )
+
+
+# print("\n===== RERANKED RESULTS =====")
+
+# for document, score in results:
+
+#     print("\nScore:", score)
+#     print("Document:", document)
+
+# ===========================================================Production level code===========================================================
+# Create Reranker Model
+
+reranker = CrossEncoder(
+    "BAAI/bge-reranker-base"
 )
 
+# Rerank Documents
+def rerank_documents(question, documents):
+    if not documents:
+        return []
+    
+    # Step 1: Create question-document pairs
+    pairs = [
+        [question, document.page_content]
+        for document in documents
+    ]
 
-print("\n===== RERANKED RESULTS =====")
+    # Step 2: Get relevance scores
+    scores = reranker.predict(pairs)
 
-for document, score in results:
+    # Step 3: Combine documents with scores
+    results = list(zip(documents, scores))
 
-    print("\nScore:", score)
-    print("Document:", document)
+    # Step 4: Sort by score
+    results.sort(
+        key=lambda x: x[1],
+        reverse=True   # reverse=True -> "Highest score first."
+    )
+
+    return [
+        document for document, score in results
+    ]
+
+
+  

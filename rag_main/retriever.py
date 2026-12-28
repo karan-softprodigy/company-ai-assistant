@@ -81,16 +81,24 @@ bm25_retriever.k = 2
 question = 'How many annual leave days are provided?'
 
 # ==================================================
-# 7. Semantic Search
+# 7. Semantic retrieval
 # ==================================================
-
 vector_docs  = vector_retriever.invoke(question)
 
+#making this duplicate code again just to re-use this function
+def semantic_retriever(question):
+    vector_docs  = vector_retriever.invoke(question)
+    return vector_doc
 
 # ==================================================
-# 8. Keyword Search
+# 8. Keyword retrieval
 
 bm25_docs = bm25_retriever.invoke(question)
+
+def bm25_retriever(question):
+    bm25_docs = bm25_retriever.invoke(question)
+    return bm25_docs
+
 
 print(f"bm25_docs---> {bm25_docs}")
 
